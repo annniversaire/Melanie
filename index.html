@@ -570,6 +570,18 @@ button {
   margin: 25px auto 0;
   border-radius: 20px;
   object-fit: contain;
+  filter: blur(18px);
+  opacity: .35;
+  transition: filter 2.8s ease, opacity 2.8s ease;
+}
+.birthday-image.is-clear {
+  filter: blur(0);
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .birthday-image {
+    transition: none;
+  }
 }
 
 
@@ -2186,6 +2198,24 @@ closePopup.addEventListener(
       </div>
 
     `;
+
+    // Révélation progressive de l’image : elle apparaît floue puis devient nette.
+    const finalImage = invitationPage.querySelector(".birthday-image");
+    if (finalImage) {
+      const revealImage = function () {
+        window.requestAnimationFrame(function () {
+          window.requestAnimationFrame(function () {
+            finalImage.classList.add("is-clear");
+          });
+        });
+      };
+
+      if (finalImage.complete && finalImage.naturalWidth > 0) {
+        revealImage();
+      } else {
+        finalImage.addEventListener("load", revealImage, { once: true });
+      }
+    }
 
   }
 );
