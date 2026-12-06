@@ -821,6 +821,11 @@ button:not(#no):hover *,
   bottom: 12px;
 }
 
+.scratch-ticket.is-choice-locked {
+  filter: grayscale(1);
+  opacity: .48;
+  pointer-events: none;
+}
 .scratch-ticket.is-disabled {
   filter: grayscale(1);
   opacity: .48;
@@ -1808,6 +1813,7 @@ const lastChanceButton = document.getElementById("lastChanceButton");
 
 const scratchTickets = Array.from(document.querySelectorAll(".scratch-ticket"));
 let scratchFinished = false;
+let scratchStarted = false;
 
 // Petit bruit granuleux de grattage généré dans le navigateur.
 let scratchAudioContext = null;
@@ -1964,7 +1970,7 @@ function setupScratchTicket(ticket) {
     ticket.classList.remove("is-scratching");
     ticket.classList.add("is-revealed");
     const losingLabel = ticket.querySelector(".scratch-label");
-    losingLabel.textContent = "Cadenas fermé - Perdu";
+    losingLabel.textContent = "Case perdante | Cadenas fermé";
     losingLabel.style.display = "block";
     if (navigator.vibrate) navigator.vibrate([35, 25, 55]);
 
@@ -1976,9 +1982,10 @@ function setupScratchTicket(ticket) {
       ticket.classList.add("is-lost");
 
       const otherTicket = scratchTickets.find(item => item !== ticket);
+      otherTicket.classList.remove("is-choice-locked");
       otherTicket.querySelector(".scratch-result").textContent = "🔓";
       const winningLabel = otherTicket.querySelector(".scratch-label");
-      winningLabel.textContent = "Cadenas ouvert";
+      winningLabel.textContent = "Case gagnante, Cadenas ouvert";
       winningLabel.style.display = "block";
       otherTicket.classList.add("is-disabled");
 
@@ -1988,7 +1995,16 @@ function setupScratchTicket(ticket) {
   }
 
   canvas.addEventListener("pointerdown", event => {
-    if (scratchFinished) return;
+    if (scratchFinished || ticket.classList.contains("is-choice-locked") ||
+        ticket.classList.contains("is-disabled")) return;
+
+    // Dès le premier geste, l'autre case est verrouillée et grisée.
+    if (!scratchStarted) {
+      scratchStarted = true;
+      const otherTicket = scratchTickets.find(item => item !== ticket);
+      if (otherTicket) otherTicket.classList.add("is-choice-locked");
+    }
+
     isScratching = true;
     ticket.classList.add("is-scratching");
     canvas.setPointerCapture(event.pointerId);
