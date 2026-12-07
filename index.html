@@ -1241,7 +1241,6 @@ Hé hé ! Deux cases, deux destins… Gratte-en une et si tu découvres :
         <span class="code-digit">3</span>
         <span class="code-digit">3</span>
       </div>
-      <button id="closePopup">Un dernier Clic</button>
     </div>
 
   </div>
@@ -2107,6 +2106,54 @@ function playAnswerFeedback(isCorrect) {
   }
 }
 
+
+function showFinalScreen() {
+  responsePopup.style.display = "none";
+
+  invitationPage.innerHTML = `
+    <div class="page">
+      <div class="card">
+        <h1>Joyeux Noël 🎅🎉🎄</h1>
+        <img
+          src="Noel.jpg"
+          alt="Joyeux Noël Mélanie"
+          class="birthday-image"
+        >
+        <div class="final-controls">
+          <div class="click-hint">
+            Rejouer
+            <a
+              id="replayAnimation"
+              class="replay-button"
+              href="https://annniversaire.github.io/Melanie"
+              aria-label="Rejouer l'animation complète"
+              title="Rejouer l'animation complète"
+            >↻</a>
+            <br>
+            <a>P.S. : Récupère ton cadeau mais le cadenas et la boîte sont à restituer au lutin 😁</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const finalImage = invitationPage.querySelector(".birthday-image");
+  if (finalImage) {
+    const revealImage = function () {
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          finalImage.classList.add("is-clear");
+        });
+      });
+    };
+    if (finalImage.complete && finalImage.naturalWidth > 0) {
+      revealImage();
+    } else {
+      finalImage.addEventListener("load", revealImage, { once: true });
+    }
+  }
+}
+
 validateColleague.addEventListener("click", function () {
   if (colleagueSelect.value === "Abdelheq") {
     colleagueFeedback.classList.remove("answer-error");
@@ -2114,112 +2161,27 @@ validateColleague.addEventListener("click", function () {
     document.getElementById("colleagueQuestion").style.display = "none";
     document.getElementById("colleagueCongratulations").style.display = "block";
 
-    // Les trois chiffres commencent floutés, deviennent lisibles,
-    // se floutent à nouveau puis les cases disparaissent.
     const secretCode = document.getElementById("secretCode");
     const codeNotice = document.getElementById("codeNotice");
-    secretCode.style.display = "flex";
-    codeNotice.style.display = "block";
+    if (secretCode) secretCode.style.display = "flex";
+    if (codeNotice) codeNotice.style.display = "block";
 
+    // Le code reste visible pendant son animation, puis l'écran final apparaît.
     window.setTimeout(function () {
-      secretCode.style.display = "none";
-      codeNotice.textContent = "🎅";
+      if (secretCode) secretCode.style.display = "none";
+      if (codeNotice) codeNotice.textContent = "🎅";
+      showFinalScreen();
     }, 6900);
+  } else if (colleagueSelect.value) {
+    playAnswerFeedback(false);
+    colleagueFeedback.classList.add("answer-error");
+    colleagueFeedback.textContent =
+      `Mauvaise réponse, ${colleagueSelect.value} ne croit pas au père Noël ! Essaie encore.`;
   } else {
-    if (colleagueSelect.value) {
-      playAnswerFeedback(false);
-      colleagueFeedback.classList.add("answer-error");
-      colleagueFeedback.textContent =
-        `Mauvaise réponse, ${colleagueSelect.value} ne croit pas au père Noël ! Essaie encore.`;
-    } else {
-      colleagueFeedback.classList.remove("answer-error");
-      colleagueFeedback.textContent = "Choisis une réponse dans la liste.";
-    }
+    colleagueFeedback.classList.remove("answer-error");
+    colleagueFeedback.textContent = "Choisis une réponse dans la liste.";
   }
 });
-
-
-
-/* =========================
-   FERMER POPUP
-========================= */
-
-closePopup.addEventListener(
-  "click",
-  function () {
-
-
-    responsePopup.style.display =
-      "none";
-
-
-    /*
-       Après fermeture :
-       uniquement le message
-       Joyeux Noel.
-    */
-
-    invitationPage.innerHTML = `
-
-      <div class="page">
-
-        <div class="card">
-
-          <h1>
-            Joyeux Noël 🎅🎉🎄
-          </h1>
-
-
-          <img
-            src="Noel.jpg"
-            alt="Joyeux Noël Mélanie"
-            class="birthday-image"
-          >
-
-          <div class="final-controls">
-
-            <div class="click-hint">
-              Rejouer
-              <a
-                id="replayAnimation"
-                class="replay-button"
-                href="https://annniversaire.github.io/Melanie"
-                aria-label="Rejouer l'animation complète"
-                title="Rejouer l'animation complète"
-              >↻</a> 			  
-              <BR></BR>
-			        <a>P.S. : Le cadenas et la boîte sont à restituer au lutin 😁</a>
-            </div>
-
-          </div>
-
-        </div>
-
-      </div>
-
-    `;
-
-    // Révélation progressive de l’image : elle apparaît floue puis devient nette.
-    const finalImage = invitationPage.querySelector(".birthday-image");
-    if (finalImage) {
-      const revealImage = function () {
-        window.requestAnimationFrame(function () {
-          window.requestAnimationFrame(function () {
-            finalImage.classList.add("is-clear");
-          });
-        });
-      };
-
-      if (finalImage.complete && finalImage.naturalWidth > 0) {
-        revealImage();
-      } else {
-        finalImage.addEventListener("load", revealImage, { once: true });
-      }
-    }
-
-  }
-);
-
 
 </script>
 
