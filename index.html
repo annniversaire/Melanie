@@ -1247,6 +1247,11 @@ Hé hé ! Deux cases, deux destins… Gratte-en une et si tu découvres :
 
     <div id="colleagueQuestion">
       <div class="date">🔒 Dernière chance : à ton avis, qui est ce lutin faceur ?</div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0;">
+        <span>Je te donne un indice Audio</span>
+        <button type="button" aria-label="Écouter l’indice audio" title="Écouter l’indice audio" onclick="document.getElementById('birthdayMusic').pause(); document.getElementById('lutinAudio').currentTime = 0; document.getElementById('lutinAudio').play()" style="padding:8px 12px;font-size:22px;border-radius:50%;">🔊</button>
+        <audio id="lutinAudio" preload="auto"><source src="voix_lutin.mp3" type="audio/mpeg"></audio>
+      </div>
       <select id="colleagueSelect">
         <option value="">-- Choisis une seule réponse --</option>
         <option>Anaïs</option>
@@ -2198,6 +2203,34 @@ function showFinalScreen() {
   }
 }
 
+// =========================================================
+// MESSAGES PERSONNALISÉS EN CAS DE MAUVAISE RÉPONSE
+// Tu peux modifier librement les textes entre guillemets.
+// =========================================================
+const messagesPersonnalises = {
+  "Anaïs"       : "Anaïs ? Joli soupçon… Mais non ! C’est la DIRECTRICE du SECRET SANTA, elle ne peut quand même pas être à la fois la patronne et le lutin !",
+  "Amine"       : "Amine ? Sérieusement ? Le gars ne croit même pas au Père Noël…",
+  "Angelina"    : "Angelina ? Non ! Mais avec tous les lutins qu’elle a sûrement croisés en Laponie, elle a peut-être quelques contacts…",
+  "Anitha"      : "Anitha ? Mère Noël, à la rigueur… Mais en lutin ? Non, je n'arrive pas à lui imaginer les oreilles pointues !",
+  "Anne-Lise"   : "Anne-Lise ? Le lutin recherché n'est pas un.e jeune embauché.e en magie de Noël ! il a de la bouteille et un CV long comme la barbe du Père Noël ! 🎅",
+  "Asmaa"       : "Asmaa ? Trop discrète pour être un lutin… Un lutin, ça fait des bêtises et ça sème le chaos. Non, non, non, je n'y crois pas !",
+  "Christian"   : "Christian ? Chanteur, auteur, compositeur… Il a déjà assez de boulot comme ça ! 🎤",
+  "Didier"      : "Didier ? Ça aurait pu… Mais impossible ! On ne peut pas accuser notre BOSS d'être un lutin",
+  "Fouleymata"  : "Fouleymata ? Là, tu ne t'es vraiment pas Fouley ma tata ! 🤦‍♂️ Bon, j'avoue, la blague est nulle… mais ta réponse aussi ! 😂",
+  "Laurence"    : "Laurence ? Tu cherches le lutin du Père Noël, pas celui de Connect !",
+  "Laurent C."  : "Select * From NOEL Where LUTIN like '%CAMUS%'… Résultat : 0 ligne retournée. Même SQL ne veut pas de cette hypothèse !",
+  "Laurent D."  : "Laurent D. ? Impossible… Il ne croit ni au Père Noël, ni au module PJM",
+  "Marie-Laure" : "Marie-Laure ? Il est vraiment Laure de trouver une autre réponse…",
+  "Mélanie"     : "Mélanie 😮 ? NON DE ZEUS ! Tu ne peux pas être le lutin ! Allô quoi ?!",
+  "Mohamed"     : "Mohamed ? Je reconnais qu'il a un petit quelque chose dans la morpho… Mais non, ce n'est pas lui ! Ne lui répète surtout pas ! 🤫",
+  "Oriane"      : "Oriane ? Impossible ! 1,92 m avec des ballerines ! Le lutin recherché mesure 1,73 m les bras levés",
+  "Ricardo"     : "Ricardo ? Raté ! Le lutin recherché ne parle pas espagnol… ¡Lo siento, amigo! 🇪🇸",
+  "Timothée"    : "Timothée ? Nan ! Je suis un peu timoré",
+  "Vassilissa"  : "Vassilissa ? Vas-y lis ça  : « CE N'EST PAS LA BONNE RÉPONSE » 😁",
+  "Virginie"    : "Virginie ? Non ! Mais la légende raconte que des lutins farceurs s'amusaient à modifier les données de MAESTRO! 👀",
+  "Wafa"        : "Wafa ? Sérieusement ?! On cherche un lutin farceur, pas un mannequin 💃"
+};
+
 validateColleague.addEventListener("click", function () {
   if (colleagueSelect.value === "Abdelheq") {
     colleagueFeedback.classList.remove("answer-error");
@@ -2234,6 +2267,7 @@ validateColleague.addEventListener("click", function () {
     playAnswerFeedback(false);
     colleagueFeedback.classList.add("answer-error");
     colleagueFeedback.textContent =
+      messagesPersonnalises[colleagueSelect.value] ||
       `Mauvaise réponse, ${colleagueSelect.value} ne croit pas au père Noël ! Essaie encore.`;
   } else {
     colleagueFeedback.classList.remove("answer-error");
