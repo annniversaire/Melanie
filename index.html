@@ -1043,6 +1043,49 @@ button:not(#no):hover *,
   }
 }
 
+
+/* Écran intermédiaire avant le message final */
+.preparation-message {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: #efe6d5;
+  color: #514a41;
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-size: clamp(20px, 4vw, 28px);
+  text-align: center;
+  opacity: 0;
+  animation: preparationFadeIn .18s ease forwards;
+}
+.preparation-message[hidden] { display: none; }
+.preparation-dots {
+  display: inline-flex;
+  gap: 5px;
+  margin-left: 3px;
+  vertical-align: baseline;
+}
+.preparation-dots span {
+  animation: preparationDot 1.1s infinite ease-in-out;
+  opacity: .25;
+}
+.preparation-dots span:nth-child(2) { animation-delay: .18s; }
+.preparation-dots span:nth-child(3) { animation-delay: .36s; }
+@keyframes preparationFadeIn {
+  to { opacity: 1; }
+}
+@keyframes preparationDot {
+  0%, 60%, 100% { opacity: .25; transform: translateY(0); }
+  30% { opacity: 1; transform: translateY(-4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .preparation-message, .preparation-dots span { animation: none; opacity: 1; }
+}
+
 </style>
 
 </head>
@@ -2170,7 +2213,21 @@ validateColleague.addEventListener("click", function () {
     window.setTimeout(function () {
       if (secretCode) secretCode.style.display = "none";
       if (codeNotice) codeNotice.textContent = "🎅";
-      showFinalScreen();
+
+      // Afficher le message de préparation avant de révéler l'écran final.
+      const preparationMessage = document.getElementById("preparationMessage");
+      if (preparationMessage) {
+        preparationMessage.hidden = false;
+        window.setTimeout(function () {
+          preparationMessage.style.opacity = "0";
+          window.setTimeout(function () {
+            preparationMessage.hidden = true;
+            showFinalScreen();
+          }, 250);
+        }, 2200);
+      } else {
+        showFinalScreen();
+      }
     }, 6900);
   } else if (colleagueSelect.value) {
     playAnswerFeedback(false);
@@ -2185,6 +2242,13 @@ validateColleague.addEventListener("click", function () {
 
 </script>
 
+
+
+<div id="preparationMessage" class="preparation-message" hidden aria-live="polite">
+  <span>Préparation de l’ultime message
+    <span class="preparation-dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span>
+  </span>
+</div>
 
 </body>
 </html>
