@@ -1981,7 +1981,7 @@ function setupScratchTicket(ticket) {
     ticket.classList.remove("is-scratching");
     ticket.classList.add("is-revealed");
     const losingLabel = ticket.querySelector(".scratch-label");
-    losingLabel.textContent = "Case perdante | Cadenas fermé";
+    losingLabel.textContent = "Case perdante - Cadenas fermé";
     losingLabel.style.display = "block";
     if (navigator.vibrate) navigator.vibrate([35, 25, 55]);
 
@@ -1996,7 +1996,7 @@ function setupScratchTicket(ticket) {
       otherTicket.classList.remove("is-choice-locked");
       otherTicket.querySelector(".scratch-result").textContent = "🔓";
       const winningLabel = otherTicket.querySelector(".scratch-label");
-      winningLabel.textContent = "Case gagnante, Cadenas ouvert";
+      winningLabel.textContent = "Case gagnante - Cadenas ouvert";
       winningLabel.style.display = "block";
       otherTicket.classList.add("is-disabled");
 
